@@ -6,6 +6,6 @@ import { Component } from '@angular/core';
   templateUrl: './captcha.html',
   styleUrl: './captcha.scss',
 })
-export class Captcha {
+export class CaptchaComponent {
 
 }
