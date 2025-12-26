@@ -1,1 +1,35 @@
-<p>home works!</p>
+<div class="home-container">
+  <div class="content-card">
+    <header class="header">
+      <h1 class="title">Angul-It</h1>
+      <p class="subtitle">Test Your Skills with Interactive CAPTCHA Challenges</p>
+    </header>
+
+    <div class="status-panel">
+      <p class="description">
+        Complete 5 progressive CAPTCHA challenges to prove that you are a real human, not an NPC.
+      </p>
+
+      @if (hasSavedProgress()) {
+      <div class="resume-alert">
+        <div class="alert-text">
+          <p>You have an incomplete Challenge in progress.</p>
+        </div>
+      </div>
+
+      <div class="actions-group">
+        <button class="btn btn-primary" (click)="continueChallenge()">Resume Challenge</button>
+        <button class="btn btn-secondary" (click)="startNewChallenge()">Start New Challenge</button>
+      </div>
+      } @else {
+      <div class="actions-single">
+        <button class="btn btn-primary" (click)="startNewChallenge()">Start New Challenge</button>
+      </div>
+      }
+    </div>
+
+    <footer class="footer">
+      <p>made for NPC not humans</p>
+    </footer>
+  </div>
+</div>
