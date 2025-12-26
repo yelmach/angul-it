@@ -1,0 +1,12 @@
+<div class="math-card">
+  <div class="equation">{{ question() }}</div>
+  <input
+    type="number"
+    [ngModel]="value()" 
+    (ngModelChange)="updateValue($event)"
+    (keyup.enter)="submit.emit()"
+    placeholder="?"
+    autofocus
+  />
+  <p class="hint">Press Enter to submit</p>
+</div>

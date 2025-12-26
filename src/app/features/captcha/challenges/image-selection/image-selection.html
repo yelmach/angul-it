@@ -1,0 +1,14 @@
+<div class="grid-container">
+  @for (item of data(); track item.id) {
+  <div
+    class="grid-item"
+    [class.selected]="selectedIds().includes(item.id)"
+    (click)="toggle(item.id)"
+  >
+    <img [src]="item.url" loading="lazy" />
+    @if (selectedIds().includes(item.id)) {
+    <div class="checkmark">✓</div>
+    }
+  </div>
+  }
+</div>

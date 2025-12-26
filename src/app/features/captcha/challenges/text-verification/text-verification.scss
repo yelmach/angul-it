@@ -1,0 +1,27 @@
+.text-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  align-items: center;
+}
+.visual-box {
+  background: #f1f5f9;
+  padding: 2rem;
+  border-radius: 8px;
+  width: 100%;
+  text-align: center;
+  border: 2px dashed #cbd5e1;
+  font-family: 'Courier New', monospace;
+  font-size: 2rem;
+  letter-spacing: 5px;
+  user-select: none; /* Prevent copy-paste */
+}
+input {
+  width: 100%;
+  padding: 1rem;
+  font-size: 1.2rem;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  text-align: center;
+  text-transform: uppercase;
+}
