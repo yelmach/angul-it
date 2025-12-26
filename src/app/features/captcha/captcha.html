@@ -1,1 +1,39 @@
-<p>captcha works!</p>
+<div class="captcha-wrapper">
+  <div class="header">
+    <div class="progress-badge">
+      Stage {{ stageInfo().currentStage }} / {{ stageInfo().totalStages }}
+    </div>
+    <h2 class="instruction">
+      {{ currentChallenge()?.question }}
+    </h2>
+  </div>
+
+  <div class="stage-content">
+    @switch (currentChallenge()?.type) { @case (ChallengeType.MATH_EQUATION) {
+    <app-math-equation
+      [question]="currentChallenge()?.data"
+      (answerChange)="handleAnswer($event)"
+      (submit)="submit()"
+    >
+    </app-math-equation>
+    } @case (ChallengeType.TEXT_VERIFICATION) {
+    <app-text-verification
+      [data]="currentChallenge()?.data"
+      (answerChange)="handleAnswer($event)"
+      (submit)="submit()"
+    >
+    </app-text-verification>
+    } @case (ChallengeType.IMAGE_SELECTION) {
+    <app-image-selection [data]="currentChallenge()?.data" (selectionChange)="handleAnswer($event)">
+    </app-image-selection>
+    } }
+  </div>
+
+  @if (errorMsg()) {
+  <div class="error-msg">
+    {{ errorMsg() }}
+  </div>
+  }
+
+  <button class="verify-btn" (click)="submit()">Verify Identity</button>
+</div>
