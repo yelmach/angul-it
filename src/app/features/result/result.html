@@ -1,1 +1,32 @@
-<p>result works!</p>
+<div class="result-container">
+  
+  <header class="result-header">
+    <div class="icon-badge">🛡️</div>
+    <h1>Verification Complete</h1>
+    <p class="subtitle">Identity confirmed. Access granted.</p>
+  </header>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <span class="label">Final Score</span>
+      <span class="value">{{ progress().score }}</span>
+    </div>
+    
+    <div class="stat-card">
+      <span class="label">Total Time</span>
+      <span class="value">{{ totalTime() }}</span>
+    </div>
+    
+    <div class="stat-card">
+      <span class="label">Stages Cleared</span>
+      <span class="value">{{ progress().totalStages }} / {{ progress().totalStages }}</span>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn-restart" (click)="restart()">
+      Start New Session
+    </button>
+  </div>
+
+</div>
