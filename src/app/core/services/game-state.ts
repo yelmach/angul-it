@@ -1,6 +1,6 @@
-import { Injectable } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
+import { computed, Injectable, signal } from '@angular/core';
 import { UserProgress, INITIAL_PROGRESS } from '../models/user-progress';
+import { Challenge } from '../models/challenge';
 
 const STORAGE_KEY = 'angul-it-progress';
 
@@ -8,14 +8,13 @@ const STORAGE_KEY = 'angul-it-progress';
   providedIn: 'root',
 })
 export class GameStateService {
-  private progressSubject: BehaviorSubject<UserProgress>;
+  private _progress = signal<UserProgress>(this.loadFromStorage());
 
-  constructor() {
-    const savedProgress = this.loadFromStorage();
-    this.progressSubject = new BehaviorSubject<UserProgress>(savedProgress || INITIAL_PROGRESS);
-  }
+  readonly progress = this._progress.asReadonly();
+  readonly isGameComplete = computed(() => this._progress().isComplete);
+  readonly currentStage = computed(() => this._progress().currentStage);
 
-  private loadFromStorage(): UserProgress | null {
+  private loadFromStorage(): UserProgress {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
@@ -26,7 +25,7 @@ export class GameStateService {
     } catch (error) {
       console.error('Error loading progress from storage:', error);
     }
-    return null;
+    return { ...INITIAL_PROGRESS, startTime: new Date() };
   }
 
   private saveToStorage(progress: UserProgress): void {
@@ -37,18 +36,30 @@ export class GameStateService {
     }
   }
 
+  updateProgress(updates: Partial<UserProgress>): void {
+    this._progress.update((state) => {
+      const newState = { ...state, ...updates };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(newState));
+      return newState;
+    });
+  }
+
+  completeStage(challenge: Challenge, points: number): void {
+    const current = this._progress();
+    const nextStage = current.currentStage + 1;
+
+    this.updateProgress({
+      currentStage: nextStage,
+      completedChallenges: [...current.completedChallenges, challenge],
+      score: current.score + points,
+      isComplete: nextStage > current.totalStages,
+    });
+  }
+
   resetGame(): void {
     localStorage.removeItem(STORAGE_KEY);
     const newProgress = { ...INITIAL_PROGRESS, startTime: new Date() };
-    this.progressSubject.next(newProgress);
+    this._progress.set(newProgress);
     this.saveToStorage(newProgress);
-  }
-
-  getCurrentProgress(): UserProgress {
-    return this.progressSubject.value;
-  }
-
-  isGameComplete(): boolean {
-    return this.progressSubject.value.isComplete;
   }
 }

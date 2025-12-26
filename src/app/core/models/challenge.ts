@@ -15,6 +15,7 @@ export interface Challenge {
   type: ChallengeType;
   stage: number;
   question: string;
-  data: any; // Challenge-specific data (ImageData[], string for text, equation string)
-  correctAnswer: any; // string[] for images, string for text, number for math
+  data: any; // Challenge data (ImageData[], string for text, equation string)
+  answer: any; // string[] for images, string for text, number for math
+  attempts: number;
 }
