@@ -1,4 +1,4 @@
-import { Component, input, output, signal } from '@angular/core';
+import { Component, computed, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 @Component({
@@ -9,6 +9,8 @@ import { FormsModule } from '@angular/forms';
 })
 export class TextVerification {
   data = input.required<string>();
+  disabled = input<boolean>(false);
+
   submit = output<void>();
   answerChange = output<string>();
 

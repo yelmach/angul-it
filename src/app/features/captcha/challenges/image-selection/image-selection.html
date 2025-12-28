@@ -1,4 +1,4 @@
-<div class="grid-container">
+<div class="grid-container" [class.disabled]="disabled()">
   @for (item of data(); track item.id) {
   <div
     class="grid-item"

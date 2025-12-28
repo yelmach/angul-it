@@ -3,6 +3,11 @@
   grid-template-columns: repeat(3, 1fr);
   gap: 10px;
   margin: 1rem 0;
+
+  &.disabled {
+    pointer-events: none;
+    opacity: 0.7;
+  }
 }
 .grid-item {
   position: relative;

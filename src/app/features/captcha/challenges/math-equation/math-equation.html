@@ -2,7 +2,8 @@
   <div class="equation">{{ question() }}</div>
   <input
     type="number"
-    [ngModel]="value()" 
+    [ngModel]="value()"
+    [disabled]="disabled()"
     (ngModelChange)="updateValue($event)"
     (keyup.enter)="submit.emit()"
     placeholder="?"

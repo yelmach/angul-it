@@ -4,7 +4,8 @@
   </div>
   <input
     type="text"
-    [ngModel]="value()" 
+    [ngModel]="value()"
+    [disabled]="disabled()"
     (ngModelChange)="updateValue($event)"
     (keyup.enter)="submit.emit()"
     placeholder="Type characters..."

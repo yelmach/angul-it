@@ -1,6 +1,5 @@
 import { Component, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Challenge } from '../../../../core/models/challenge';
 
 @Component({
   selector: 'app-math-equation',
@@ -10,6 +9,7 @@ import { Challenge } from '../../../../core/models/challenge';
 })
 export class MathEquation {
   question = input.required<String>();
+  disabled = input<boolean>(false);
 
   submit = output<void>();
   answerChange = output<string>();

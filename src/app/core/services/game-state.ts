@@ -10,7 +10,7 @@ const STORAGE_KEY = 'angul-it-progress';
 export class GameStateService {
   private _progress = signal<UserProgress>(this.loadFromStorage());
 
-  readonly progress = this._progress.asReadonly();
+  readonly userProgress = this._progress.asReadonly();
   readonly isGameComplete = computed(() => this._progress().isComplete);
   readonly currentStage = computed(() => this._progress().currentStage);
 

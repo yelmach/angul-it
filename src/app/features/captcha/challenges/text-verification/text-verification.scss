@@ -24,4 +24,15 @@ input {
   border: 1px solid #cbd5e1;
   text-align: center;
   text-transform: uppercase;
+
+  &:focus {
+    outline: none;
+    border-color: #2563eb;
+  }
+
+  &:disabled {
+    background: #f1f5f9;
+    cursor: not-allowed;
+    opacity: 0.7;
+  }
 }

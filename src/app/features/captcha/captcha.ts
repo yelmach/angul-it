@@ -25,14 +25,14 @@ export class CaptchaComponent implements OnInit {
 
   ChallengeType = ChallengeType;
 
-  stageInfo = this.gameState.progress;
+  stageInfo = this.gameState.userProgress;
 
   ngOnInit() {
     this.loadNewChallenge();
   }
 
   loadNewChallenge() {
-    const p = this.gameState.progress();
+    const p = this.gameState.userProgress();
 
     if (p.isComplete) {
       this.router.navigate(['/result']);
