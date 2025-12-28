@@ -6,15 +6,20 @@
 }
 .visual-box {
   background: #f1f5f9;
-  padding: 2rem;
+  padding: 1rem;
   border-radius: 8px;
   width: 100%;
-  text-align: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
   border: 2px dashed #cbd5e1;
-  font-family: 'Courier New', monospace;
-  font-size: 2rem;
-  letter-spacing: 5px;
-  user-select: none; /* Prevent copy-paste */
+  user-select: none;
+
+  canvas {
+    max-width: 100%;
+    height: auto;
+    border-radius: 4px;
+  }
 }
 input {
   width: 100%;
