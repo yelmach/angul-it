@@ -13,7 +13,7 @@ export class ResultComponent {
   private gameState = inject(GameStateService);
   private router = inject(Router);
 
-  progress = this.gameState.progress;
+  progress = this.gameState.userProgress;
 
   totalTime = computed(() => {
     const start = new Date(this.progress().startTime).getTime();

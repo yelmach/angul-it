@@ -1,26 +1,26 @@
 <div class="captcha-wrapper">
   <div class="header">
     <div class="progress-badge">
-      Stage {{ stageInfo().currentStage }} / {{ stageInfo().totalStages }}
+      Stage {{ currentPosition() + 1 }} / {{ userProgress().totalStages }}
     </div>
     <h2 class="instruction">
       {{ currentChallenge()?.question }}
     </h2>
   </div>
 
-  <div class="stage-content">
+  <div class="stage-content" [class.history-mode]="isHistoryView()">
     @switch (currentChallenge()?.type) { @case (ChallengeType.MATH_EQUATION) {
     <app-math-equation
       [question]="currentChallenge()?.data"
       (answerChange)="handleAnswer($event)"
-      (submit)="submit()"
+      (submit)="onGoNext()"
     >
     </app-math-equation>
     } @case (ChallengeType.TEXT_VERIFICATION) {
     <app-text-verification
       [data]="currentChallenge()?.data"
       (answerChange)="handleAnswer($event)"
-      (submit)="submit()"
+      (submit)="onGoNext()"
     >
     </app-text-verification>
     } @case (ChallengeType.IMAGE_SELECTION) {
@@ -35,5 +35,13 @@
   </div>
   }
 
-  <button class="verify-btn" (click)="submit()">Verify Identity</button>
+  <div class="navigation-buttons">
+    <button type="button" class="nav-btn prev-btn" [disabled]="!canGoBack()" (click)="onGoBack()">
+      Go Back
+    </button>
+
+    <button type="button" class="nav-btn next-btn" [disabled]="!canGoNext()" (click)="onGoNext()">
+      {{ currentPosition() === userProgress().totalStages - 1 ? 'Finish' : 'Go Next' }}
+    </button>
+  </div>
 </div>

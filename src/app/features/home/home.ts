@@ -10,7 +10,7 @@ import { Router } from '@angular/router';
 })
 export class HomeComponent {
   hasSavedProgress = computed(() => {
-    const p = this.gameState.progress();
+    const p = this.gameState.userProgress();
     return p.currentStage > 1 || p.score > 0;
   });
 

@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, inject, signal, OnInit, computed } from '@angular/core';
 import { Router } from '@angular/router';
 import { GameStateService } from '../../core/services/game-state';
 import { CaptchaGenerator } from '../../core/services/captcha-generator';
@@ -23,11 +23,31 @@ export class CaptchaComponent implements OnInit {
   currentAnswer = signal<string | string[]>('');
   errorMsg = signal<string>('');
 
+  userProgress = this.gameState.userProgress;
+  currentPosition = signal<number>(0);
+
+  isHistoryView = computed(() => {
+    return this.currentPosition() < this.userProgress().completedChallenges.length;
+  });
+  canGoBack = computed(() => this.currentPosition() > 0);
+  canGoNext = computed(() => {
+    if (this.isHistoryView()) return true;
+
+    const answer = this.currentAnswer();
+
+    if (Array.isArray(answer)) {
+      return answer.length > 0;
+    }
+
+    return !!answer && answer.toString().trim().length > 0;
+  });
+
   ChallengeType = ChallengeType;
 
-  stageInfo = this.gameState.userProgress;
-
   ngOnInit() {
+    const completedCount = this.userProgress().completedChallenges.length;
+    this.currentPosition.set(completedCount);
+
     this.loadNewChallenge();
   }
 
@@ -41,17 +61,45 @@ export class CaptchaComponent implements OnInit {
 
     const challenge = this.captchaGen.generateChallenge(p.currentStage);
     this.currentChallenge.set(challenge);
-
     this.currentAnswer.set('');
     this.errorMsg.set('');
   }
 
   handleAnswer(val: string | string[]) {
+    if (this.isHistoryView()) return;
     this.currentAnswer.set(val);
     this.errorMsg.set('');
   }
 
-  submit() {
+  onGoBack() {
+    if (this.currentPosition() > 0) {
+      this.currentPosition.update((p) => p - 1);
+
+      const historyItem = this.userProgress().completedChallenges[this.currentPosition()];
+      this.currentChallenge.set(historyItem);
+
+      this.currentAnswer.set(historyItem.answer);
+      this.errorMsg.set('');
+    }
+  }
+
+  onGoNext() {
+    if (this.isHistoryView()) {
+      const nextIndex = this.currentPosition() + 1;
+      const latestIndex = this.userProgress().completedChallenges.length;
+
+      this.currentPosition.set(nextIndex);
+
+      if (nextIndex < latestIndex) {
+        const historyItem = this.userProgress().completedChallenges[nextIndex];
+        this.currentChallenge.set(historyItem);
+        this.currentAnswer.set(historyItem.answer);
+      } else {
+        this.loadNewChallenge();
+      }
+      return;
+    }
+
     const challenge = this.currentChallenge();
     const answer = this.currentAnswer();
 
@@ -74,9 +122,10 @@ export class CaptchaComponent implements OnInit {
 
     if (isCorrect) {
       this.gameState.completeStage(challenge, 100);
+      this.currentPosition.update((p) => p + 1);
       this.loadNewChallenge();
     } else {
-      this.errorMsg.set('Verification Failed. Please try again.');
+      this.errorMsg.set('captcha is not valid.');
     }
   }
 }
