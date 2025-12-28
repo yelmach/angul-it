@@ -1,14 +1,16 @@
-<div class="grid-container" [class.disabled]="disabled()">
-  @for (item of data(); track item.id) {
-  <div
-    class="grid-item"
-    [class.selected]="selectedIds().includes(item.id)"
-    (click)="toggle(item.id)"
-  >
-    <img [src]="item.url" loading="lazy" />
-    @if (selectedIds().includes(item.id)) {
-    <div class="checkmark">✓</div>
+<div class="image-selection-wrapper">
+  <div class="grid-container" [class.has-error]="hasError">
+    @for (item of data(); track item.id) {
+    <div class="grid-item" [class.selected]="isSelected(item.id)" (click)="toggle(item.id)">
+      <img [src]="item.url" />
+      @if (isSelected(item.id)) {
+      <div class="checkmark">✓</div>
+      }
+    </div>
     }
   </div>
+
+  @if (hasError) {
+  <p class="error-message">{{ errorMessage }}</p>
   }
 </div>

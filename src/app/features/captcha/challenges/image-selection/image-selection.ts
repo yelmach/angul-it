@@ -1,4 +1,5 @@
-import { Component, input, output, signal, effect } from '@angular/core';
+import { Component, input } from '@angular/core';
+import { FormControl } from '@angular/forms';
 
 @Component({
   selector: 'app-image-selection',
@@ -8,27 +9,27 @@ import { Component, input, output, signal, effect } from '@angular/core';
 })
 export class ImageSelection {
   data = input.required<any[]>();
-  disabled = input<boolean>(false);
-  answer = input<string[]>([]);
-
-  selectionChange = output<string[]>();
-
-  selectedIds = signal<string[]>([]);
-
-  constructor() {
-    effect(() => {
-      this.selectedIds.set(this.answer());
-    });
-  }
+  control = input.required<FormControl>();
 
   toggle(id: string) {
-    if (this.disabled()) return;
+    const current = (this.control().value as string[]) || [];
+    const updated = current.includes(id) ? current.filter((x) => x !== id) : [...current, id];
 
-    this.selectedIds.update((current) => {
-      const updated = current.includes(id) ? current.filter((x) => x !== id) : [...current, id];
+    this.control().setValue(updated);
+    this.control().markAsTouched();
+  }
 
-      this.selectionChange.emit(updated);
-      return updated;
-    });
+  isSelected(id: string): boolean {
+    const current = this.control().value as string[];
+    return current ? current.includes(id) : false;
+  }
+
+  get hasError(): boolean {
+    const ctrl = this.control();
+    return ctrl.invalid && ctrl.touched;
+  }
+
+  get errorMessage(): string {
+    return 'Please select at least one image';
   }
 }

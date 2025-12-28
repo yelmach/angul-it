@@ -17,25 +17,19 @@
     @switch (currentChallenge()?.type) { @case (ChallengeType.MATH_EQUATION) {
     <app-math-equation
       [question]="currentChallenge()?.data"
-      [answer]="$any(currentAnswer())"
-      (answerChange)="handleAnswer($event)"
+      [control]="captchaForm"
       (submit)="onGoNext()"
     >
     </app-math-equation>
     } @case (ChallengeType.TEXT_VERIFICATION) {
     <app-text-verification
       [data]="currentChallenge()?.data"
-      [answer]="$any(currentAnswer())"
-      (answerChange)="handleAnswer($event)"
+      [control]="captchaForm"
       (submit)="onGoNext()"
     >
     </app-text-verification>
     } @case (ChallengeType.IMAGE_SELECTION) {
-    <app-image-selection
-      [data]="currentChallenge()?.data"
-      [answer]="$any(currentAnswer())"
-      (selectionChange)="handleAnswer($event)"
-    >
+    <app-image-selection [data]="currentChallenge()?.data" [control]="captchaForm">
     </app-image-selection>
     } }
   </div>

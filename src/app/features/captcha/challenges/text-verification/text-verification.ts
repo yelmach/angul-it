@@ -1,29 +1,28 @@
-import { Component, input, output, signal, effect, viewChild, ElementRef, AfterViewInit } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import {
+  Component,
+  input,
+  output,
+  effect,
+  viewChild,
+  ElementRef,
+  AfterViewInit,
+} from '@angular/core';
+import { ReactiveFormsModule, FormControl } from '@angular/forms';
 
 @Component({
   selector: 'app-text-verification',
-  imports: [FormsModule],
+  imports: [ReactiveFormsModule],
   templateUrl: './text-verification.html',
   styleUrl: './text-verification.scss',
 })
 export class TextVerification implements AfterViewInit {
   data = input.required<string>();
-  disabled = input<boolean>(false);
-  answer = input<string>('');
+  control = input.required<FormControl>();
 
   submit = output<void>();
-  answerChange = output<string>();
-
-  value = signal('');
-
   canvas = viewChild<ElementRef<HTMLCanvasElement>>('captchaCanvas');
 
   constructor() {
-    effect(() => {
-      this.value.set(this.answer());
-    });
-
     effect(() => {
       const text = this.data();
       if (text) {
@@ -34,6 +33,25 @@ export class TextVerification implements AfterViewInit {
 
   ngAfterViewInit() {
     this.drawCaptcha();
+  }
+
+  get hasError(): boolean {
+    const ctrl = this.control();
+    return ctrl.invalid && ctrl.touched;
+  }
+
+  get errorMessage(): string {
+    const ctrl = this.control();
+    if (ctrl.hasError('required')) {
+      return 'Please enter the CAPTCHA text';
+    }
+    if (ctrl.hasError('minlength')) {
+      return 'Answer is too short';
+    }
+    if (ctrl.hasError('pattern')) {
+      return 'Only letters and numbers allowed';
+    }
+    return '';
   }
 
   drawCaptcha() {
@@ -60,7 +78,9 @@ export class TextVerification implements AfterViewInit {
     // Draw MANY random background lines
     ctx.lineWidth = 1;
     for (let i = 0; i < 15; i++) {
-      ctx.strokeStyle = `rgba(${Math.random() * 100 + 100}, ${Math.random() * 100 + 100}, ${Math.random() * 100 + 100}, ${Math.random() * 0.4 + 0.2})`;
+      ctx.strokeStyle = `rgba(${Math.random() * 100 + 100}, ${Math.random() * 100 + 100}, ${
+        Math.random() * 100 + 100
+      }, ${Math.random() * 0.4 + 0.2})`;
       ctx.beginPath();
       ctx.moveTo(Math.random() * width, Math.random() * height);
       ctx.lineTo(Math.random() * width, Math.random() * height);
@@ -69,7 +89,9 @@ export class TextVerification implements AfterViewInit {
 
     // Add background noise pixels
     for (let i = 0; i < 200; i++) {
-      ctx.fillStyle = `rgba(${Math.random() * 150}, ${Math.random() * 150}, ${Math.random() * 150}, ${Math.random() * 0.3})`;
+      ctx.fillStyle = `rgba(${Math.random() * 150}, ${Math.random() * 150}, ${
+        Math.random() * 150
+      }, ${Math.random() * 0.3})`;
       ctx.fillRect(Math.random() * width, Math.random() * height, 1, 1);
     }
 
@@ -112,20 +134,27 @@ export class TextVerification implements AfterViewInit {
     // Draw MANY random foreground curved lines
     ctx.lineWidth = 2;
     for (let i = 0; i < 8; i++) {
-      ctx.strokeStyle = `rgba(${Math.random() * 100 + 50}, ${Math.random() * 100 + 50}, ${Math.random() * 100 + 50}, ${Math.random() * 0.4 + 0.3})`;
+      ctx.strokeStyle = `rgba(${Math.random() * 100 + 50}, ${Math.random() * 100 + 50}, ${
+        Math.random() * 100 + 50
+      }, ${Math.random() * 0.4 + 0.3})`;
       ctx.beginPath();
       ctx.moveTo(Math.random() * width, Math.random() * height);
       ctx.bezierCurveTo(
-        Math.random() * width, Math.random() * height,
-        Math.random() * width, Math.random() * height,
-        Math.random() * width, Math.random() * height
+        Math.random() * width,
+        Math.random() * height,
+        Math.random() * width,
+        Math.random() * height,
+        Math.random() * width,
+        Math.random() * height
       );
       ctx.stroke();
     }
 
     // Add MORE noise dots with varying sizes
     for (let i = 0; i < 150; i++) {
-      ctx.fillStyle = `rgba(${Math.random() * 150}, ${Math.random() * 150}, ${Math.random() * 150}, ${Math.random() * 0.4})`;
+      ctx.fillStyle = `rgba(${Math.random() * 150}, ${Math.random() * 150}, ${
+        Math.random() * 150
+      }, ${Math.random() * 0.4})`;
       ctx.beginPath();
       ctx.arc(Math.random() * width, Math.random() * height, Math.random() * 3, 0, Math.PI * 2);
       ctx.fill();
@@ -136,10 +165,10 @@ export class TextVerification implements AfterViewInit {
     for (let i = 0; i < 4; i++) {
       ctx.strokeStyle = `rgba(100, 116, 139, ${Math.random() * 0.3 + 0.1})`;
       ctx.beginPath();
-      const startX = Math.random() * width / 2;
+      const startX = (Math.random() * width) / 2;
       const startY = Math.random() * height;
       ctx.moveTo(startX, startY);
-      ctx.lineTo(startX + width / 2 + Math.random() * width / 2, Math.random() * height);
+      ctx.lineTo(startX + width / 2 + (Math.random() * width) / 2, Math.random() * height);
       ctx.stroke();
     }
 
@@ -158,10 +187,5 @@ export class TextVerification implements AfterViewInit {
       }
       ctx.stroke();
     }
-  }
-
-  updateValue(v: string) {
-    this.value.set(v);
-    this.answerChange.emit(v);
   }
 }

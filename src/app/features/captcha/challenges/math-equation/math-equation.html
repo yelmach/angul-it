@@ -2,12 +2,14 @@
   <div class="equation">{{ question() }}</div>
   <input
     type="number"
-    [ngModel]="value()"
-    [disabled]="disabled()"
-    (ngModelChange)="updateValue($event)"
+    [formControl]="control()"
+    [class.invalid]="hasError"
+    [class.valid]="control().valid && control().touched"
     (keyup.enter)="submit.emit()"
     placeholder="?"
     autofocus
   />
-  <p class="hint">Press Enter to submit</p>
+  @if (hasError) {
+  <p class="error-message">{{ errorMessage }}</p>
+  }
 </div>

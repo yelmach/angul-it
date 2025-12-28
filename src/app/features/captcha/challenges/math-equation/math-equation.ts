@@ -1,30 +1,31 @@
-import { Component, input, output, signal, effect } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { Component, input, output } from '@angular/core';
+import { ReactiveFormsModule, FormControl } from '@angular/forms';
 
 @Component({
   selector: 'app-math-equation',
-  imports: [FormsModule],
+  imports: [ReactiveFormsModule],
   templateUrl: './math-equation.html',
   styleUrl: './math-equation.scss',
 })
 export class MathEquation {
   question = input.required<String>();
-  disabled = input<boolean>(false);
-  answer = input<string>('');
+  control = input.required<FormControl>();
 
   submit = output<void>();
-  answerChange = output<string>();
 
-  value = signal('');
-
-  constructor() {
-    effect(() => {
-      this.value.set(this.answer());
-    });
+  get hasError(): boolean {
+    const ctrl = this.control();
+    return ctrl.invalid && ctrl.touched;
   }
 
-  updateValue(v: string) {
-    this.value.set(v);
-    this.answerChange.emit(v);
+  get errorMessage(): string {
+    const ctrl = this.control();
+    if (ctrl.hasError('required')) {
+      return 'Answer is required';
+    }
+    if (ctrl.hasError('pattern')) {
+      return 'Please enter a valid number';
+    }
+    return '';
   }
 }

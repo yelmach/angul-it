@@ -1,16 +1,19 @@
 import { Component, inject, signal, OnInit, computed } from '@angular/core';
 import { Router } from '@angular/router';
+import { ReactiveFormsModule, FormControl, Validators } from '@angular/forms';
 import { GameStateService } from '../../core/services/game-state';
 import { CaptchaGenerator } from '../../core/services/captcha-generator';
 import { Challenge, ChallengeType } from '../../core/models/challenge';
 import { MathEquation } from './challenges/math-equation/math-equation';
 import { TextVerification } from './challenges/text-verification/text-verification';
 import { ImageSelection } from './challenges/image-selection/image-selection';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
 
 @Component({
   selector: 'app-captcha',
   standalone: true,
-  imports: [MathEquation, TextVerification, ImageSelection],
+  imports: [ReactiveFormsModule, MathEquation, TextVerification, ImageSelection],
   templateUrl: './captcha.html',
   styleUrl: './captcha.scss',
 })
@@ -20,11 +23,16 @@ export class CaptchaComponent implements OnInit {
   private router = inject(Router);
 
   currentChallenge = signal<Challenge | null>(null);
-  currentAnswer = signal<string | string[]>('');
   errorMsg = signal<string>('');
 
   userProgress = this.gameState.userProgress;
   currentPosition = signal<number>(0);
+
+  captchaForm = new FormControl<string | string[]>('', [Validators.required]);
+  private isFormValid = toSignal(
+    this.captchaForm.statusChanges.pipe(map((status) => status === 'VALID')),
+    { initialValue: false }
+  );
 
   isHistoryView = computed(() => {
     return this.currentPosition() < this.userProgress().completedChallenges.length;
@@ -32,14 +40,7 @@ export class CaptchaComponent implements OnInit {
   canGoBack = computed(() => this.currentPosition() > 0);
   canGoNext = computed(() => {
     if (this.isHistoryView()) return true;
-
-    const answer = this.currentAnswer();
-
-    if (Array.isArray(answer)) {
-      return answer.length > 0;
-    }
-
-    return !!answer && answer.toString().trim().length > 0;
+    return this.isFormValid();
   });
 
   ChallengeType = ChallengeType;
@@ -66,14 +67,34 @@ export class CaptchaComponent implements OnInit {
 
     const challenge = this.captchaGen.generateChallenge(p.currentStage, lastType);
     this.currentChallenge.set(challenge);
-    this.currentAnswer.set('');
+    const initialValue = challenge.type === ChallengeType.IMAGE_SELECTION ? [] : '';
+    this.captchaForm.reset(initialValue);
+    this.updateFormValidators(challenge.type);
     this.errorMsg.set('');
   }
 
-  handleAnswer(val: string | string[]) {
-    if (this.isHistoryView()) return;
-    this.currentAnswer.set(val);
-    this.errorMsg.set('');
+  updateFormValidators(challengeType: ChallengeType) {
+    this.captchaForm.clearValidators();
+
+    switch (challengeType) {
+      case ChallengeType.MATH_EQUATION:
+        this.captchaForm.setValidators([Validators.required, Validators.pattern(/^-?\d+$/)]);
+        break;
+      case ChallengeType.TEXT_VERIFICATION:
+        this.captchaForm.setValidators([
+          Validators.required,
+          Validators.minLength(3),
+          Validators.pattern(/^[A-Za-z0-9]+$/),
+        ]);
+        break;
+      case ChallengeType.IMAGE_SELECTION:
+        this.captchaForm.setValidators([Validators.required, Validators.minLength(1)]);
+        break;
+      default:
+        this.captchaForm.setValidators([Validators.required]);
+    }
+
+    this.captchaForm.updateValueAndValidity();
   }
 
   onGoBack() {
@@ -83,7 +104,7 @@ export class CaptchaComponent implements OnInit {
       const historyItem = this.userProgress().completedChallenges[this.currentPosition()];
       this.currentChallenge.set(historyItem);
 
-      this.currentAnswer.set(historyItem.answer);
+      this.captchaForm.setValue(historyItem.answer);
       this.errorMsg.set('');
     }
   }
@@ -98,15 +119,20 @@ export class CaptchaComponent implements OnInit {
       if (nextIndex < latestIndex) {
         const historyItem = this.userProgress().completedChallenges[nextIndex];
         this.currentChallenge.set(historyItem);
-        this.currentAnswer.set(historyItem.answer);
+        this.captchaForm.setValue(historyItem.answer);
       } else {
         this.loadNewChallenge();
       }
       return;
     }
 
+    if (this.captchaForm.invalid) {
+      this.captchaForm.markAsTouched();
+      return;
+    }
+
     const challenge = this.currentChallenge();
-    const answer = this.currentAnswer();
+    const answer = this.captchaForm.value;
 
     if (!challenge) return;
 

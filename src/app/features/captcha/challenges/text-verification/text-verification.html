@@ -4,10 +4,13 @@
   </div>
   <input
     type="text"
-    [ngModel]="value()"
-    [disabled]="disabled()"
-    (ngModelChange)="updateValue($event)"
+    [formControl]="control()"
+    [class.invalid]="hasError"
+    [class.valid]="control().valid && control().touched"
     (keyup.enter)="submit.emit()"
     placeholder="Type characters..."
   />
+  @if (hasError) {
+  <p class="error-message">{{ errorMessage }}</p>
+  }
 </div>
