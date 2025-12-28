@@ -1,4 +1,4 @@
-import { Component, input, output, signal } from '@angular/core';
+import { Component, input, output, signal, effect } from '@angular/core';
 
 @Component({
   selector: 'app-image-selection',
@@ -9,10 +9,17 @@ import { Component, input, output, signal } from '@angular/core';
 export class ImageSelection {
   data = input.required<any[]>();
   disabled = input<boolean>(false);
+  answer = input<string[]>([]);
 
   selectionChange = output<string[]>();
 
   selectedIds = signal<string[]>([]);
+
+  constructor() {
+    effect(() => {
+      this.selectedIds.set(this.answer());
+    });
+  }
 
   toggle(id: string) {
     if (this.disabled()) return;

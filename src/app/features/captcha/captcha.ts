@@ -58,8 +58,13 @@ export class CaptchaComponent implements OnInit {
       this.router.navigate(['/result']);
       return;
     }
+    let lastType = null;
+    if (p.completedChallenges.length > 0) {
+      const latestIndex = p.completedChallenges.length;
+      lastType = p.completedChallenges[latestIndex - 1].type;
+    }
 
-    const challenge = this.captchaGen.generateChallenge(p.currentStage);
+    const challenge = this.captchaGen.generateChallenge(p.currentStage, lastType);
     this.currentChallenge.set(challenge);
     this.currentAnswer.set('');
     this.errorMsg.set('');

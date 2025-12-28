@@ -3,6 +3,11 @@
     <div class="progress-badge">
       Stage {{ currentPosition() + 1 }} / {{ userProgress().totalStages }}
     </div>
+
+    @if (isHistoryView()) {
+    <div class="view-mode-indicator"><span class="icon">🔒</span> Read-Only Mode</div>
+    }
+
     <h2 class="instruction">
       {{ currentChallenge()?.question }}
     </h2>
@@ -12,6 +17,7 @@
     @switch (currentChallenge()?.type) { @case (ChallengeType.MATH_EQUATION) {
     <app-math-equation
       [question]="currentChallenge()?.data"
+      [answer]="$any(currentAnswer())"
       (answerChange)="handleAnswer($event)"
       (submit)="onGoNext()"
     >
@@ -19,12 +25,17 @@
     } @case (ChallengeType.TEXT_VERIFICATION) {
     <app-text-verification
       [data]="currentChallenge()?.data"
+      [answer]="$any(currentAnswer())"
       (answerChange)="handleAnswer($event)"
       (submit)="onGoNext()"
     >
     </app-text-verification>
     } @case (ChallengeType.IMAGE_SELECTION) {
-    <app-image-selection [data]="currentChallenge()?.data" (selectionChange)="handleAnswer($event)">
+    <app-image-selection
+      [data]="currentChallenge()?.data"
+      [answer]="$any(currentAnswer())"
+      (selectionChange)="handleAnswer($event)"
+    >
     </app-image-selection>
     } }
   </div>

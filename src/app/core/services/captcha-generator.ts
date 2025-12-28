@@ -5,25 +5,17 @@ import { Challenge, ChallengeType } from '../models/challenge';
   providedIn: 'root',
 })
 export class CaptchaGenerator {
-  private lastType: ChallengeType | null = null;
-
-  reset(): void {
-    this.lastType = null;
-  }
-
-  generateChallenge(currentStage: number): Challenge {
+  generateChallenge(currentStage: number, lastType: ChallengeType | null): Challenge {
     const types = [
       ChallengeType.IMAGE_SELECTION,
       ChallengeType.MATH_EQUATION,
       ChallengeType.TEXT_VERIFICATION,
     ];
 
-    const availableTypes = this.lastType ? types.filter((t) => t !== this.lastType) : types;
+    const availableTypes = lastType ? types.filter((t) => t !== lastType) : types;
 
     const randomIndex = Math.floor(Math.random() * availableTypes.length);
     const selectedType = availableTypes[randomIndex];
-
-    this.lastType = selectedType;
 
     const id = `stage-${currentStage}-${Date.now()}`;
 
